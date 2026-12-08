@@ -31,6 +31,11 @@ export class OrderService {
           ticket.session,
           key,
         );
+        if (!session) {
+          throw new BadRequestException(
+            'Фильм, сеанс или свободное место не найдены либо место уже занято',
+          );
+        }
         if (
           ticket.row < 1 ||
           ticket.row > session.rows ||

@@ -1,9 +1,4 @@
-import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { Model } from 'mongoose';
 import { FilmEntity, ScheduleEntity } from './film.schema';
 import { FILM_MODEL } from './repository.constants';
@@ -26,7 +21,7 @@ export class FilmsRepository {
     filmId: string,
     sessionId: string,
     seatKey: string,
-  ): Promise<ScheduleEntity> {
+  ): Promise<ScheduleEntity | null> {
     const updated = await this.filmModel
       .findOneAndUpdate(
         {
@@ -38,14 +33,8 @@ export class FilmsRepository {
       )
       .lean()
       .exec();
-    if (!updated) {
-      throw new BadRequestException(
-        'Фильм, сеанс или свободное место не найдены либо место уже занято',
-      );
-    }
-    const session = updated.schedule.find((item) => item.id === sessionId);
-    if (!session) throw new NotFoundException('Сеанс не найден');
-    return session;
+    if (!updated) return null;
+    return updated.schedule.find((item) => item.id === sessionId) ?? null;
   }
 
   async removeTakenSeat(
