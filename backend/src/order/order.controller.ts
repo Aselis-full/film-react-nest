@@ -7,7 +7,7 @@ export class OrderController {
   constructor(private readonly orderService: OrderService) {}
 
   @Post()
-  @HttpCode(HttpStatus.CREATED)
+  @HttpCode(HttpStatus.OK)
   createOrder(@Body() order: OrderDto): Promise<OrderResultDto> {
     return this.orderService.createOrder(order);
   }
