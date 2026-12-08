@@ -21,13 +21,24 @@
 Создайте `.env` файл из примера `.env.example`, в нём укажите:
 
 * `DATABASE_DRIVER` - тип драйвера СУБД - в нашем случае это `mongodb` 
-* `DATABASE_URL` - адрес СУБД MongoDB, например `mongodb://127.0.0.1:27017/practicum`.  
+* `DATABASE_URL` - адрес СУБД MongoDB, например `mongodb://127.0.0.1:27017/practicum`;
+* `PORT` - порт бэкенда, по умолчанию `3000`.
 
 MongoDB должна быть установлена и запущена.
 
 Запустите бэкенд:
 
-`npm start:debug`
+`npm run start:dev`
+
+Фронтенд запускается отдельно:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Бэкенд предоставляет API по адресу `/api/afisha`, а статические афиши — по адресу `/content/afisha`.
 
 Для проверки запустите API-сценарии ниже.
 
@@ -40,7 +51,7 @@ MongoDB должна быть установлена и запущена.
 Запустите backend и тестовую базу, затем в отдельной папке выполните:
 
 ```bash
-git clone --branch sprint-15-mongo --depth 1 https://git.sourcecraft.dev/practicum/tests-back-to-the-film.git
+git clone https://git.sourcecraft.dev/practicum/tests-back-to-the-film.git
 cd tests-back-to-the-film
 BASE_URL=http://localhost:3000/api/afisha/ bash api/run.sh
 ```
