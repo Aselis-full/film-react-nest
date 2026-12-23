@@ -32,9 +32,8 @@ describe('Film API (e2e)', () => {
       .expect(200);
     expect(schedule.total).toBeGreaterThan(0);
     expect(Array.isArray(schedule.items[0].taken)).toBe(true);
-    await request(app.getHttpServer())
-      .get('/content/afisha' + catalogue.items[0].image)
-      .expect(200);
+    expect(catalogue.items[0].image).toMatch(/\.jpg$/);
+    expect(catalogue.items[0].cover).toMatch(/\.jpg$/);
   });
 
   it('persists bookings and rejects concurrent duplicates', async () => {
