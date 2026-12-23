@@ -14,11 +14,12 @@ import { FILMS_REPOSITORY } from './repository.constants';
         if (config.database.driver !== 'postgres') {
           throw new Error('DATABASE_DRIVER must be postgres');
         }
+        const url = new URL(config.database.url);
+        url.username = config.database.username;
+        url.password = config.database.password;
         return {
           type: 'postgres',
-          url: config.database.url,
-          username: config.database.username,
-          password: config.database.password,
+          url: url.toString(),
           entities: [Film, Schedule],
           synchronize: false,
         };
