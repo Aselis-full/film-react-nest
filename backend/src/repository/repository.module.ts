@@ -19,6 +19,7 @@ import { FILMS_REPOSITORY } from './repository.constants';
         url.password = config.database.password;
         return {
           type: 'postgres',
+          uuidExtension: 'pgcrypto',
           url: url.toString(),
           entities: [Film, Schedule],
           synchronize: false,

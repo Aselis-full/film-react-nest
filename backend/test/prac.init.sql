@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS films (
-    id uuid PRIMARY KEY,
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     rating double precision NOT NULL,
     director text NOT NULL,
     tags text NOT NULL DEFAULT '',
@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS films (
 );
 
 CREATE TABLE IF NOT EXISTS schedules (
-    id uuid PRIMARY KEY,
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     "filmId" uuid NOT NULL REFERENCES films(id) ON DELETE CASCADE,
     daytime text NOT NULL,
     hall integer NOT NULL,
@@ -22,3 +22,7 @@ CREATE TABLE IF NOT EXISTS schedules (
 );
 
 CREATE INDEX IF NOT EXISTS schedules_film_id_idx ON schedules ("filmId");
+
+-- Keep existing databases compatible without replacing records.
+ALTER TABLE films ALTER COLUMN id SET DEFAULT gen_random_uuid();
+ALTER TABLE schedules ALTER COLUMN id SET DEFAULT gen_random_uuid();
