@@ -15,7 +15,7 @@ services:
       retries: 15
 
   backend:
-    image: ghcr.io/aselis-full/film-react-nest/backend:${FILM_TAG:-latest}
+    image: ghcr.io/aselis-full/film-react-nest-backend:${FILM_TAG:-latest}
     build: ./backend
     restart: unless-stopped
     env_file: .env
@@ -29,14 +29,14 @@ services:
       retries: 15
 
   frontend:
-    image: ghcr.io/aselis-full/film-react-nest/frontend:${FILM_TAG:-latest}
+    image: ghcr.io/aselis-full/film-react-nest-frontend:${FILM_TAG:-latest}
     build: ./frontend
     restart: on-failure
     volumes:
       - frontend-dist:/site
 
   nginx:
-    image: ghcr.io/aselis-full/film-react-nest/nginx:${FILM_TAG:-latest}
+    image: ghcr.io/aselis-full/film-react-nest-nginx:${FILM_TAG:-latest}
     build: ./nginx
     restart: unless-stopped
     ports:
