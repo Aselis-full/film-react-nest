@@ -1,21 +1,67 @@
 services:
-  postgres:
+  database:
     image: postgres:16
-    environment:
-      POSTGRES_DB: films
-      POSTGRES_USER: exampleuser
-      POSTGRES_PASSWORD: examplepassword
-    ports:
-      - '127.0.0.1:5432:5432'
+    restart: unless-stopped
+    env_file: .env
     volumes:
       - films-postgres:/var/lib/postgresql/data
       - ./backend/test/prac.init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
       - ./backend/test/prac.films.sql:/docker-entrypoint-initdb.d/02-films.sql:ro
       - ./backend/test/prac.shedules.sql:/docker-entrypoint-initdb.d/03-schedules.sql:ro
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U exampleuser -d films']
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 15
+
+  backend:
+    image: ghcr.io/aselis-full/film-react-nest-backend:${FILM_TAG:-latest}
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/afisha/films').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  frontend:
+    image: ghcr.io/aselis-full/film-react-nest-frontend:${FILM_TAG:-latest}
+    build: ./frontend
+    restart: on-failure
+    volumes:
+      - frontend-dist:/site
+
+  nginx:
+    image: ghcr.io/aselis-full/film-react-nest-nginx:${FILM_TAG:-latest}
+    build: ./nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - frontend-dist:/usr/share/nginx/html:ro
+    depends_on:
+      frontend:
+        condition: service_completed_successfully
+      backend:
+        condition: service_healthy
+
+  pgadmin:
+    image: dpage/pgadmin4:9
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    depends_on:
+      database:
+        condition: service_healthy
+
 volumes:
   films-postgres:
+  frontend-dist:
+  pgadmin-data:

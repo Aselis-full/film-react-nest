@@ -1,7 +1,7 @@
-name: FILM! sprint 16
+name: FILM! tests
 on:
   push:
-    branches: ['review-2']
+    branches: ['review-2', 'main']
   pull_request:
     branches: ['main']
 
@@ -49,6 +49,7 @@ jobs:
           npm ci
           npm run lint
           npm run build
+          npm test -- --runInBand
           npm run test:e2e -- --runInBand
       - name: Frontend checks
         working-directory: frontend
