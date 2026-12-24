@@ -1,6 +1,6 @@
 # FILM!
 
-[Открыть Film! на сервере](http://89.169.156.238/) · [Каталог фильмов через API](http://89.169.156.238/api/afisha/films)
+[Открыть Film! на сервере](http://film-sprint17-38.nomorepartiessite.ru/) · [Каталог фильмов через API](http://film-sprint17-38.nomorepartiessite.ru/api/afisha/films)
 
 Киноафиша с каталогом фильмов, расписаниями и бронированием мест. Стек проекта включает React, NestJS, PostgreSQL и nginx.
 
