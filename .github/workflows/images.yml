@@ -23,7 +23,7 @@ jobs:
           docker compose up -d --build
       - name: Check the application through nginx
         run: |
-          curl --retry 20 --retry-connrefused --retry-delay 2 -fsS http://localhost/ -o index.html
+          curl --retry 20 --retry-all-errors --retry-delay 2 -fsS http://localhost/ -o index.html
           curl -fsS http://localhost/films/example | cmp index.html -
           asset=$(grep -oE '/assets/[^"]+\.js' index.html)
           curl -fsS "http://localhost$asset" -o /dev/null
@@ -32,7 +32,7 @@ jobs:
           poster=$(jq -er '.items[0].image' films.json)
           curl -fsS "http://localhost/api/afisha/films/$film/schedule" | jq -e '.total > 0'
           curl -fsS "http://localhost/content/afisha$poster" -o /dev/null
-          curl --retry 20 --retry-connrefused --retry-delay 2 -fsSL http://127.0.0.1:8080/ -o /dev/null
+          curl --retry 30 --retry-all-errors --retry-delay 2 -fsSL http://127.0.0.1:8080/ -o /dev/null
       - name: Show container diagnostics
         if: failure()
         run: |
