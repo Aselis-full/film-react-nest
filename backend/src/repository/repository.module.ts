@@ -1,33 +1,34 @@
-import { Inject, Module, OnApplicationShutdown } from '@nestjs/common';
-import { Connection, createConnection } from 'mongoose';
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppConfig } from '../app.config.provider';
-import { filmSchema } from './film.schema';
-import { FilmsRepository } from './films.repository';
-import { DATABASE_CONNECTION, FILM_MODEL } from './repository.constants';
-
-const connectionProvider = {
-  provide: DATABASE_CONNECTION,
-  inject: ['CONFIG'],
-  useFactory: async (config: AppConfig): Promise<Connection> =>
-    createConnection(config.database.url).asPromise(),
-};
-
-const filmModelProvider = {
-  provide: FILM_MODEL,
-  inject: [DATABASE_CONNECTION],
-  useFactory: (connection: Connection) => connection.model('Film', filmSchema),
-};
+import { Film } from './film.entity';
+import { Schedule } from './schedule.entity';
+import { AppRepository } from './app.repository';
+import { FILMS_REPOSITORY } from './repository.constants';
 
 @Module({
-  providers: [connectionProvider, filmModelProvider, FilmsRepository],
-  exports: [FilmsRepository],
+  imports: [
+    TypeOrmModule.forRootAsync({
+      inject: ['CONFIG'],
+      useFactory: (config: AppConfig) => {
+        if (config.database.driver !== 'postgres') {
+          throw new Error('DATABASE_DRIVER must be postgres');
+        }
+        const url = new URL(config.database.url);
+        url.username = config.database.username;
+        url.password = config.database.password;
+        return {
+          type: 'postgres',
+          uuidExtension: 'pgcrypto',
+          url: url.toString(),
+          entities: [Film, Schedule],
+          synchronize: false,
+        };
+      },
+    }),
+    TypeOrmModule.forFeature([Film, Schedule]),
+  ],
+  providers: [{ provide: FILMS_REPOSITORY, useClass: AppRepository }],
+  exports: [FILMS_REPOSITORY],
 })
-export class RepositoryModule implements OnApplicationShutdown {
-  constructor(
-    @Inject(DATABASE_CONNECTION) private readonly connection: Connection,
-  ) {}
-
-  async onApplicationShutdown(): Promise<void> {
-    await this.connection.close();
-  }
-}
+export class RepositoryModule {}

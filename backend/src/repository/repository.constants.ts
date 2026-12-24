@@ -1,2 +1,1 @@
-export const DATABASE_CONNECTION = 'DATABASE_CONNECTION';
-export const FILM_MODEL = 'FILM_MODEL';
+export const FILMS_REPOSITORY = Symbol('FilmsRepository');

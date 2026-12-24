@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: films
+      POSTGRES_USER: exampleuser
+      POSTGRES_PASSWORD: examplepassword
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - films-postgres:/var/lib/postgresql/data
+      - ./backend/test/prac.init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./backend/test/prac.films.sql:/docker-entrypoint-initdb.d/02-films.sql:ro
+      - ./backend/test/prac.shedules.sql:/docker-entrypoint-initdb.d/03-schedules.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U exampleuser -d films']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  films-postgres:

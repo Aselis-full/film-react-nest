@@ -1,6 +1,7 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { FilmsRepository } from '../repository/films.repository';
+import { FILMS_REPOSITORY } from '../repository/repository.constants';
 import {
   BookedTicketDto,
   OrderDto,
@@ -16,7 +17,9 @@ interface ReservedSeat {
 
 @Injectable()
 export class OrderService {
-  constructor(private readonly filmsRepository: FilmsRepository) {}
+  constructor(
+    @Inject(FILMS_REPOSITORY) private readonly filmsRepository: FilmsRepository,
+  ) {}
 
   async createOrder(order: OrderDto): Promise<OrderResultDto> {
     this.validateOrder(order);
